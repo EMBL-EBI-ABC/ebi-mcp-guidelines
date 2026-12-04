@@ -1,12 +1,12 @@
 # EMBL-EBI Guidelines for Model Context Protocol (MCP) Servers
 
-**Version 0.4 — pre-consultation draft (MCP 2026-07-28 baseline)**
+**Version 0.9 — release candidate (MCP 2026-07-28 baseline)**
 
-**Date:** 26 November 2026
+**Date:** 4 December 2026
 
 **Pinned MCP specification revision:** [`2026-07-28`](https://modelcontextprotocol.io/specification/2026-07-28) (current stable)
 
-**Status:** Draft for discussion — *not yet ratified*
+**Status:** Release candidate for review. ITS/Security review of §9 is pending before v1.0.
 
 **Language:** British English
 
@@ -14,13 +14,9 @@
 
 > **How to read this document**
 >
-> This draft proposes shared practices for EBI MCP servers and includes the approved PR 4 conventions for return envelopes and CURIE prefixes, incorporating the changes recorded in the fourth topic meeting's summary. The document as a whole is not yet ratified. Decision statuses and existing follow-up work are collected in [§11](#11-open-questions-for-the-working-group).
+> This release candidate brings together the decisions from all five working-group topic PRs. [Section 11](#11-decisions-and-outstanding-work) records what the group agreed, the questions for ITS/Security and the remaining work on the reference implementation and benchmark pilot. See the [v0.9 release notes](./CHANGELOG.md#v09-release-candidate).
 >
-> **v0.4** records the working group's agreed direction on the reference stack and benchmarking, retaining the early reviewer feedback and MCP `2026-07-28` baseline. See the [release notes](./CHANGELOG.md#v04--reference-stack-and-benchmarking). [§2.4](#24-migrating-from-an-earlier-revision) explains the protocol changes since `2025-11-25`. This protocol update does not settle the working group's policy decisions.
->
-> **v0.5** will be the first formally circulated working draft, at milestone M3 in the project charter. The document version and MCP protocol revision are separate.
->
-> For a first read, start with the scope (§1), open decisions (§11) and checklist (§12). Sections 2–10 give the implementation details. **MUST** means required for conformance, **SHOULD** means recommended, and **MAY** means optional; §2 explains these terms.
+> For a first read, start with the scope (§1), decisions (§11) and conformance checklist (§12). Sections 2–10 give the implementation details. **MUST** means required for conformance, **SHOULD** means recommended and **MAY** means optional. Section 2 explains these terms.
 >
 > Comments are welcome as GitHub issues or pull-request suggestions against this file.
 
@@ -38,7 +34,7 @@
 8. [Discovery and registration](#8-discovery-and-registration)
 9. [Authentication, authorisation and rate limiting](#9-authentication-authorisation-and-rate-limiting)
 10. [Cross-resource links and shared vocabularies](#10-cross-resource-links-and-shared-vocabularies-deliverable-d4)
-11. [Open questions for the working group](#11-open-questions-for-the-working-group)
+11. [Decisions and outstanding work](#11-decisions-and-outstanding-work)
 12. [Conformance checklist](#12-conformance-checklist)
 13. [References](#13-references)
 
@@ -368,7 +364,7 @@ datePublished: 2026-06-18
 
 BioContextAI requires a biomedical focus, free academic use, an OSI-approved open-source licence, MCP compliance, and public code and documentation. Duplicate entries need justification. These conditions inform the checklist in §12.
 
-The **[official MCP Registry](https://modelcontextprotocol.io/registry/about)** covers all subject areas and is currently in preview. It uses `server.json` records and verified names based on reversed domain names. EBI teams MAY publish there as well as in BioContextAI. Publication in the official registry is not required by v0.4; the registry policy remains open in [§11.6](#11-open-questions-for-the-working-group).
+The **[official MCP Registry](https://modelcontextprotocol.io/registry/about)** covers all subject areas and is currently in preview. It uses `server.json` records and verified names based on reversed domain names. EBI teams MAY publish there as well as in BioContextAI.
 
 ### 8.3 EBI-internal inventory (Deliverable D1)
 
@@ -425,7 +421,7 @@ The MCP host is responsible for obtaining explicit user consent before invoking 
 
 ### 9.5 Shared security infrastructure and adoption
 
-The working group supports pursuing a shared gateway for MCP services to provide common access control, authentication and logging. Its architecture, ownership and relationship to existing API protection infrastructure remain to be agreed with ITS. Shared logging remains subject to §9.4. This security gateway does not settle the separate question of a federated aggregator that combines tools from multiple servers (§8.3 and §11.1).
+The working group supports pursuing a shared gateway for MCP services to provide common access control, authentication and logging. Its architecture, ownership and relationship to existing API protection infrastructure remain to be agreed with ITS. Shared logging remains subject to §9.4. The EBI aggregator has a separate role in making tools from multiple servers available together (§8.3).
 
 Teams SHOULD prefer shared security infrastructure where it can meet their requirements and SHOULD document the shared services they depend on and the responsibilities of resource teams and shared-service operators. Cloudflare is a candidate for evaluation through SITSC; no product or gateway deployment is required for conformance by this draft.
 
@@ -472,20 +468,22 @@ Both approaches are valid. Name tools that combine resources using the conventio
 
 ---
 
-## 11. Open questions for the working group
+<a id="11-open-questions-for-the-working-group"></a>
 
-The following items track decisions informed by the M1 survey and working-group meetings. Items 3 and 8 record the direction agreed at the first topic meeting; items 4 and 5 record the security baseline and identity provider discussion; items 7 and 10 record the approved PR 4 conventions, incorporating the fourth topic meeting's summary. The document as a whole remains a draft. Original numbering is retained for the survey cross-references.
+## 11. Decisions and outstanding work
 
-1. **Federated aggregator.** Should EBI provide one endpoint combining its MCP servers, following the BioContextAI meta-MCP pattern, or use BioContextAI and the internal inventory alone? (§8)
-2. **Tool namespacing.** Should tool names use resource prefixes (`ensembl_…`), server-level namespaces, or names assigned by the aggregator? Include tools that combine resources in this decision. (§4)
+The numbering follows the M1 survey. Items 4 and 5 identify the security and identity decisions that need ITS input before v1.0. Items 3 and 8 record follow-up work on implementation and benchmarking.
+
+1. **Federated aggregator.** The working group recommends registering servers with the EBI aggregator (LiteLLM) once it becomes available (§8.3).
+2. **Tool namespacing.** Use the recommended `Institute_Service_Tool` pattern with `snake_case` within components where needed. Avoid hyphens and dots for client compatibility (§4.2).
 3. **Reference stack — direction agreed; implementation follow-up.** Use Python/FastMCP as the reference approach while allowing other languages and SDKs (§3.4). Confirm the reference's maintainer, package/version and protocol compatibility. Ensembl MCP is on the roadmap; assess its suitability as a reference when an implementation is available. The reference should include a container recipe and shared checks.
-4. **Security baseline — direction agreed; implementation and review follow-up.** The working group supports tiered access and common minimum protections covering MCP endpoints and underlying APIs (§9). What controls, ownership and adoption arrangements should ITS/Security endorse? How should costly operations be defined, and how should distributed abuse be addressed? Accounting is an additional proposed baseline requirement for ITS/Security review: confirm its scope, minimum record fields (including timestamps and operation identification), permitted caller references, and access and retention rules. Clarify how records can support caller attribution while complying with §9.4's prohibition on logging personal data. Assess the proposed shared gateway with ITS; the Cloudflare follow-up is to be taken to SITSC.
-5. **Shared identity and access management — direction agreed; provider decision open.** The working group prefers a shared arrangement (§9.2). Which supported provider and integration route should services use? Evaluate EMBL-SSO and ELIXIR AAI, and investigate Keycloak with the relevant operators. Confirm support for existing resource access requirements and automated workflows before making a recommendation.
-6. **Registry of record.** Should BioContextAI be the only required biomedical registry, or should EBI servers also publish in the official MCP Registry once its preview stabilises? (§8)
-7. **Return envelope — PR 4 convention approved.** Use shared response conventions with a recommended recipe and documented alternative schemas (§5.2). Attribute data per component, retain useful context for empty results, apply identifiers where appropriate and permit pagination without an exact total (§§5.3–5.4).
+4. **Security baseline — pending ITS/Security review.** The working group supports tiered access and common minimum protections covering MCP endpoints and underlying APIs (§9). What controls, ownership and adoption arrangements should ITS/Security endorse? How should costly operations be defined, and how should distributed abuse be addressed? Accounting is an additional proposed baseline requirement for ITS/Security review: confirm its scope, minimum record fields (including timestamps and operation identification), permitted caller references, and access and retention rules. Clarify how records can support caller attribution while complying with §9.4's prohibition on logging personal data. Assess the proposed shared gateway with ITS; the Cloudflare follow-up is to be taken to SITSC.
+5. **Shared identity and access management — provider and integration route pending.** The working group prefers a shared arrangement (§9.2). Which supported provider and integration route should services use? Evaluate EMBL-SSO and ELIXIR AAI, and investigate Keycloak with the relevant operators. Confirm support for existing resource access requirements and automated workflows before making a recommendation.
+6. **Registry of record.** BioContextAI is the recommended public registry for EBI MCP servers. Teams may also publish in the official MCP Registry while it is in preview (§8.2).
+7. **Return envelope.** Use shared response conventions with a recommended recipe and documented alternative schemas (§5.2). Attribute data per component, retain useful context for empty results, apply identifiers where appropriate and permit pagination without an exact total (§§5.3–5.4).
 8. **Benchmark/metric — direction agreed; method and pilot follow-up.** Separate protocol checks, service performance and agent-task effectiveness, reusing existing monitoring and trialling Karenina (§3.5; D3/M2/M3). Review the reporting definitions in §3.5 and confirm task cases, acceptance thresholds, participating resources, reviewers and the runner/environment. EMBL-EBI is to provide Karenina for the trial. Track the two-resource pilot separately from agreement on the method.
-9. **Tool granularity.** Should we recommend tools for specific tasks, a general query tool with maintained guidance, or both? Reviewers reported different results with these approaches. (§4.2)
-10. **CURIE prefix registry — PR 4 convention approved.** Prefer **Identifiers.org**, consult the **Bioregistry** for gaps, document fallback mappings and further exceptions, and feed gaps back to Identifiers.org. Return canonical forms and accept unambiguous aliases (§10.1).
+9. **Tool granularity.** Start with the service API and use benchmarks to decide which mechanical steps to combine and where to keep judgement-dependent steps separate. Services should provide a `get_instructions` tool (§4.3).
+10. **CURIE prefix registry.** Prefer **Identifiers.org**, consult the **Bioregistry** for gaps, document fallback mappings and further exceptions, and feed gaps back to Identifiers.org. Return canonical forms and accept unambiguous aliases (§10.1).
 
 ---
 
@@ -513,7 +511,8 @@ Use this checklist to assess a server against the proposed guidelines. **B** = B
 **Tools and schemas**
 
 - [ ] (B) Tool names conform to the spec's canonical format
-- [ ] (R) EBI namespacing + `verb_object` shape
+- [ ] (R) `Institute_Service_Tool` namespace with a `verb_object` tool name
+- [ ] (R) A `get_instructions` tool explains how to use the available tools
 - [ ] (B) Every tool has input JSON Schema with parameter descriptions
 - [ ] (B) JSON Schema 2020-12 supported; schemas are not automatically fetched from network `$ref` addresses
 - [ ] (R) Schema depth, subschema count and validation time limited
@@ -576,6 +575,7 @@ Use this checklist to assess a server against the proposed guidelines. **B** = B
 - [ ] (R) Server instructions provided
 - [ ] (A) Experimental well-known discovery card clearly labelled non-standard until Server Cards stabilise
 - [ ] (R) Registered in BioContextAI with valid `meta.yaml`
+- [ ] (R) Registered with the EBI aggregator (LiteLLM) once available
 - [ ] (A) Published to the official MCP Registry while it remains in preview
 - [ ] (B) Documented accepted/returned identifier namespaces
 - [ ] (R) Identifiers.org preferred, Bioregistry consulted for gaps, and canonical output forms and accepted aliases documented
